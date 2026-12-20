@@ -16,7 +16,9 @@ permissions:
 
 jobs:
   claude:
-    if: vars.AGENTES_ATIVOS == 'true'
+    if: >-
+      vars.AGENTES_ATIVOS == 'true' &&
+      github.event.comment.user.type != 'Bot'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
