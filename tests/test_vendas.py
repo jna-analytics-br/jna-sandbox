@@ -1,4 +1,4 @@
-from app.vendas import maior_venda, ticket_medio, total_vendas
+from app.vendas import maior_venda, menor_venda, ticket_medio, total_vendas
 
 
 def test_total_vendas():
@@ -24,3 +24,11 @@ def test_maior_venda():
 
 def test_maior_venda_lista_vazia():
     assert maior_venda([]) == 0
+
+
+def test_menor_venda():
+    assert menor_venda([30.0, 10.0, 20.0]) == 10.0
+
+
+def test_menor_venda_lista_vazia():
+    assert menor_venda([]) == 0.0
