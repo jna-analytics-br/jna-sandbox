@@ -11,3 +11,10 @@ def ticket_medio(valores: list[float]) -> float:
     if not valores:
         return 0.0
     return total_vendas(valores) / len(valores)
+
+
+def menor_venda(valores: list[float]) -> float:
+    """Menor valor de venda. Retorna 0 para lista vazia."""
+    if not valores:
+        return 0.0
+    return min(valores)
