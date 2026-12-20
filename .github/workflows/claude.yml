@@ -38,4 +38,5 @@ jobs:
           branch_prefix: "jna/"
           claude_args: |
             --max-turns 30
-            --allowedTools "Bash(pytest:*),Bash(python -m pytest:*),Bash(ruff:*)"
+            --allowedTools "Bash(pytest:*),Bash(python -m pytest:*),Bash(ruff:*),Bash(gh pr create:*)"
+            --append-system-prompt "Quando a tarefa vier de uma issue e voce tiver feito commit e push em uma branch, abra o pull request voce mesmo com gh pr create --base main --head NOME_DA_BRANCH, com titulo e descricao em portugues (o que mudou, por que e como foi testado) e a linha Closes #NUMERO_DA_ISSUE. Isso substitui a orientacao de apenas fornecer o link Create PR. Nunca faca merge. Se voce nao alterou nenhum arquivo, nao abra pull request."
