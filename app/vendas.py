@@ -2,8 +2,8 @@
 
 
 def total_vendas(valores: list[float]) -> float:
-    """Soma os valores de venda."""
-    return sum(valores)
+    """Soma os valores de venda, ignorando valores negativos."""
+    return sum(v for v in valores if v >= 0)
 
 
 def ticket_medio(valores: list[float]) -> float:

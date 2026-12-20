@@ -5,6 +5,11 @@ def test_total_vendas():
     assert total_vendas([10.0, 20.0, 30.0]) == 60.0
 
 
+def test_total_vendas_ignora_negativos():
+    assert total_vendas([10.0, -5.0, 30.0]) == 40.0
+    assert total_vendas([-1.0, -2.0]) == 0.0
+
+
 def test_ticket_medio():
     assert ticket_medio([10.0, 20.0, 30.0]) == 20.0
 
