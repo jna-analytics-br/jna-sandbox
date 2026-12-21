@@ -25,3 +25,8 @@ def menor_venda(valores: list[float]) -> float:
     if not valores:
         return 0.0
     return min(valores)
+
+
+def quantidade_vendas(valores: list[float]) -> int:
+    """Quantidade de valores na lista."""
+    return len(valores)
