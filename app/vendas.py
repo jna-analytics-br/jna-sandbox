@@ -32,3 +32,14 @@ def amplitude_vendas(valores: list[float]) -> float:
     if not valores:
         return 0.0
     return maior_venda(valores) - menor_venda(valores)
+
+
+def mediana_vendas(valores: list[float]) -> float:
+    """Mediana dos valores de venda. Levanta ValueError para lista vazia."""
+    if not valores:
+        raise ValueError("A lista de vendas não pode estar vazia.")
+    ordenados = sorted(valores)
+    meio = len(ordenados) // 2
+    if len(ordenados) % 2 == 1:
+        return float(ordenados[meio])
+    return (ordenados[meio - 1] + ordenados[meio]) / 2
