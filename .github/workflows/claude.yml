@@ -1,3 +1,5 @@
+# RASCUNHO para o sandbox (.github/workflows/claude.yml). Já inclui os PRs #18 e #19. NÃO está ativo.
+# As chaves do Hub ficam em jobs sem agente: o job do agente não as recebe.
 name: Agente Claude
 # O JNA Hub liga o run à demanda por este nome (só o número). Não mude o formato sem mudar o Hub.
 run-name: agente issue-${{ github.event.issue.number }}
@@ -5,28 +7,46 @@ run-name: agente issue-${{ github.event.issue.number }}
 on:
   issues:
     types: [labeled]
-  issue_comment:
-    types: [created]
-  pull_request_review_comment:
-    types: [created]
 
-permissions:
-  contents: write
-  pull-requests: write
-  issues: write
-  id-token: write
+permissions: {}
+
+concurrency:
+  group: claude-${{ github.event.issue.number }}
+  cancel-in-progress: false
 
 jobs:
-  claude:
+  autorizar:
     if: >-
       vars.AGENTES_ATIVOS == 'true' &&
-      (github.event_name != 'issues' || github.event.label.name == 'claude') &&
-      github.event.comment.user.type != 'Bot'
+      github.event.label.name == 'claude' &&
+      !contains(github.event.issue.labels.*.name, 'claude-analise')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Pedir autorização ao JNA Hub (falha fechada)
+        run: bash .github/hub.sh autorizar
+        env:
+          CHAVE: ${{ secrets.HUB_INTERRUPTOR_CHAVE }}
+          HUB_FUNCOES_URL: ${{ vars.HUB_FUNCOES_URL }}
+          ISSUE: ${{ github.event.issue.number }}
+
+  claude:
+    needs: autorizar
+    if: github.run_attempt == 1 # "Re-run failed jobs" pularia a autorização
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    concurrency:
-      group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
-      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    outputs:
+      consumo: ${{ steps.consumo.outputs.json }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -36,7 +56,8 @@ jobs:
           python-version: "3.12"
       - name: Instalar dependências de teste
         run: pip install -r requirements-dev.txt
-      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+      - id: agente
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           label_trigger: "claude"
@@ -46,3 +67,29 @@ jobs:
             --model claude-sonnet-5-5
             --allowedTools "Bash(pytest:*),Bash(python -m pytest:*),Bash(ruff:*),Bash(gh pr create:*)"
             --append-system-prompt "Quando a tarefa vier de uma issue e voce tiver feito commit e push em uma branch, abra o pull request voce mesmo com gh pr create --base main --head NOME_DA_BRANCH, com titulo e descricao em portugues (o que mudou, por que e como foi testado) e a linha Closes #NUMERO_DA_ISSUE. Isso substitui a orientacao de apenas fornecer o link Create PR. Nunca faca merge. Se voce nao alterou nenhum arquivo, nao abra pull request."
+      - id: consumo
+        name: Ler o consumo (só números)
+        if: always()
+        run: echo "json=$(jq -c -f .github/consumo.jq "$ARQUIVO" 2>/dev/null || echo '{}')" >> "$GITHUB_OUTPUT"
+        env:
+          ARQUIVO: ${{ steps.agente.outputs.execution_file || format('{0}/claude-execution-output.json', runner.temp) }}
+
+  consumo:
+    needs: [autorizar, claude]
+    if: always() && needs.autorizar.result == 'success'
+    continue-on-error: true # sem o registro, o Hub segue contando o teto; o run não vira falha por isso
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Informar o consumo ao JNA Hub
+        run: bash .github/hub.sh consumo
+        env:
+          CHAVE: ${{ secrets.HUB_CONSUMO_CHAVE }}
+          HUB_FUNCOES_URL: ${{ vars.HUB_FUNCOES_URL }}
+          ISSUE: ${{ github.event.issue.number }}
+          CONSUMO: ${{ needs.claude.outputs.consumo }}
