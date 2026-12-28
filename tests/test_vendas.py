@@ -1,6 +1,9 @@
+import pytest
+
 from app.vendas import (
     amplitude_vendas,
     maior_venda,
+    mediana_vendas,
     menor_venda,
     ticket_medio,
     total_vendas,
@@ -50,3 +53,16 @@ def test_amplitude_vendas_um_elemento():
 
 def test_amplitude_vendas_lista_vazia():
     assert amplitude_vendas([]) == 0
+
+
+def test_mediana_vendas_impar():
+    assert mediana_vendas([30.0, 10.0, 20.0]) == 20.0
+
+
+def test_mediana_vendas_par():
+    assert mediana_vendas([40.0, 10.0, 30.0, 20.0]) == 25.0
+
+
+def test_mediana_vendas_lista_vazia():
+    with pytest.raises(ValueError, match="vazia"):
+        mediana_vendas([])
