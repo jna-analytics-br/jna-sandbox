@@ -25,3 +25,10 @@ def menor_venda(valores: list[float]) -> float:
     if not valores:
         return 0.0
     return min(valores)
+
+
+def amplitude_vendas(valores: list[float]) -> float:
+    """Diferença entre a maior e a menor venda. Retorna 0 para lista vazia."""
+    if not valores:
+        return 0.0
+    return maior_venda(valores) - menor_venda(valores)
