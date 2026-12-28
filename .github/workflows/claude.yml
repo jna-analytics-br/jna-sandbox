@@ -1,4 +1,6 @@
 name: Agente Claude
+# O JNA Hub liga o run à demanda por este nome (só o número). Não mude o formato sem mudar o Hub.
+run-name: agente issue-${{ github.event.issue.number }}
 
 on:
   issues:
@@ -18,6 +20,7 @@ jobs:
   claude:
     if: >-
       vars.AGENTES_ATIVOS == 'true' &&
+      (github.event_name != 'issues' || github.event.label.name == 'claude') &&
       github.event.comment.user.type != 'Bot'
     runs-on: ubuntu-latest
     timeout-minutes: 30
